@@ -60,15 +60,31 @@ namespace AccountManager
 
             UpdateMulti(false);
             ApplySettings();
+            CheckForUpdate();
             if (!canSave) Log("Couldn't read saved accounts, so nothing will be overwritten: " + loadError, Level.Error);
         }
+
+        // ---------- Version ----------
+
+        private async void CheckForUpdate()
+        {
+            var current = UpdateCheck.Current;
+            VersionBtn.Content = "v" + current;
+            var latest = await UpdateCheck.Latest();
+            if (latest == null || latest <= current) return;
+            VersionBtn.Content = $"v{current} · Update to v{latest}";
+            VersionBtn.SetResourceReference(Control.ForegroundProperty, "Danger");
+        }
+
+        private void OpenReleases(object sender, RoutedEventArgs e) =>
+            Process.Start(new ProcessStartInfo(UpdateCheck.ReleasesPage) { UseShellExecute = true });
 
         // ---------- Messages ----------
 
         // Only problems are shown. Routine messages are dropped.
         private void Log(string text, Level level = Level.Info)
         {
-            if (level != Level.Info) MessageBox.Show(text, "Account Manager", MessageBoxButton.OK,
+            if (level != Level.Info) MessageBox.Show(text, "Roblox Account Manager", MessageBoxButton.OK,
                 level == Level.Error ? MessageBoxImage.Error : MessageBoxImage.Warning);
         }
 
@@ -107,7 +123,7 @@ namespace AccountManager
             Empty.Visibility = a == null ? Visibility.Visible : Visibility.Collapsed;
             Empty.Text = accounts.Count == 0 ? "No accounts yet. Press + to add one." : "Pick an account, or press + to add one.";
             CrumbText.Text = a?.Username ?? "";
-            Crumb.Visibility = a == null || layout == "Simple" ? Visibility.Collapsed : Visibility.Visible;
+            Crumb.Visibility = a == null ? Visibility.Collapsed : Visibility.Visible;
             Desc.Text = a?.Description ?? "";
             Desc.Tag = a;
             PassPanel.Visibility = string.IsNullOrEmpty(a?.Password) ? Visibility.Collapsed : Visibility.Visible;
@@ -133,7 +149,7 @@ namespace AccountManager
 
         private void SaveDesc(object s, RoutedEventArgs e)
         {
-            if (Desc.Tag is Account a && a.Description != Desc.Text) { a.Description = Desc.Text; Save(); }
+            if (Desc.Tag is Account a && a.Description != Desc.Text) { a.Description = Desc.Text; Save(); Dispatcher.BeginInvoke(new Action(() => List.Items.Refresh())); }
         }
 
         private void FilterChanged(object s, TextChangedEventArgs e)

@@ -218,7 +218,7 @@
    <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Margin" Value="0,0,8,8"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
-     <Border x:Name="b" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="9" Padding="5">
+     <Border x:Name="b" Background="Transparent" BorderBrush="Transparent" BorderThickness="3" CornerRadius="9" Padding="4">
       <ContentPresenter/></Border>
      <ControlTemplate.Triggers>
       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource LineStrong}"/><Setter Property="Foreground" Value="{DynamicResource TextStrong}"/></Trigger>

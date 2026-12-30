@@ -2,7 +2,7 @@
 [![Downloads](https://img.shields.io/github/downloads/bloodnai/Roblox-Account-Manager/total)](https://github.com/bloodnai/Roblox-Account-Manager/releases)
 ![License](https://img.shields.io/github/license/bloodnai/Roblox-Account-Manager)
 
-# Account Manager
+# Roblox Account Manager
 
 A Windows app for switching between your own Roblox accounts.
 
@@ -19,12 +19,13 @@ A Windows app for switching between your own Roblox accounts.
 - Microsoft Edge WebView2 Runtime
 
 ## Download
-Get the latest zip from **Releases**, extract it all, and run `AccountManager.exe`.
+Get the latest zip from **Releases**, extract it all, and run `RobloxAccountManager.exe`.
 
 ## Build it yourself
 With the .NET SDK installed: `dotnet build -c Release`
 
 ## Security
+- On startup the app asks GitHub for the latest release number, to tell you if yours is outdated.
 - Saved accounts are encrypted with Windows DPAPI for your Windows user and stored in `%APPDATA%\AccountManagerNew`. Other programs running as you could still decrypt them.
 - The app uses your Roblox login cookie to start the game. Never send that cookie or `accounts.dat` to anyone.
 
