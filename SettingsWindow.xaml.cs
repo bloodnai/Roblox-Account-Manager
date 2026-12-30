@@ -133,7 +133,6 @@ namespace AccountManager
 
             LayoutSimple.IsChecked = s.Layout == "Simple";
             LayoutTiles.IsChecked = s.Layout == "Tiles";
-            LayoutStudio.IsChecked = s.Layout == "Studio";
             MultiSwitch.IsChecked = s.MultiRoblox;
             TopSwitch.IsChecked = s.AlwaysOnTop;
             RememberSwitch.IsChecked = s.RememberWindow;

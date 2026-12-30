@@ -14,7 +14,7 @@ namespace AccountManager
     {
         // Appearance
         public string Theme { get; set; } = "Dark";      // a theme name, or "System" to follow Windows
-        public string Layout { get; set; } = "Simple";   // "Simple", "Tiles" or "Studio"
+        public string Layout { get; set; } = "Simple";   // "Simple" or "Tiles"
         public string Accent { get; set; } = "";          // "" keeps the theme's own accent, otherwise "#RRGGBB"
 
 
@@ -84,7 +84,7 @@ namespace AccountManager
 
         private void Sanitize()
         {
-            if (Layout != "Tiles" && Layout != "Studio") Layout = "Simple";
+            if (Layout != "Tiles") Layout = "Simple";
             if (!ThemeManager.IsKnown(Theme)) Theme = "Dark";
             if (Accent == null || !ThemeManager.TryParse(Accent, out _)) Accent = "";
             if (ClearClipboardSeconds < 0) ClearClipboardSeconds = 0;

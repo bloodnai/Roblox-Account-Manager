@@ -51,10 +51,6 @@
   <!-- Explorer -->
   <Border x:Name="Sidebar" DockPanel.Dock="Left" Width="252" Background="{DynamicResource BgSide}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
    <DockPanel>
-    <DockPanel x:Name="SideHeader" DockPanel.Dock="Top" Height="45" Margin="14,0,8,0">
-     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Click="ToggleSidebar" ToolTip="Hide explorer"><Path Style="{StaticResource Icon}" Data="{StaticResource ILeft}"/></Button>
-     <TextBlock Text="Explorer" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBright}" VerticalAlignment="Center"/>
-    </DockPanel>
     <DockPanel DockPanel.Dock="Top" Margin="11">
      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="6,0,0,0" ToolTip="Add account" Click="AddAccount"><Path Style="{StaticResource Icon}" Data="{StaticResource IPlus}"/></Button>
     <Grid Height="34">
@@ -63,18 +59,8 @@
      <TextBlock x:Name="FilterHint" Text="Filter accounts" Foreground="{DynamicResource TextDim}" Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
     </Grid>
     </DockPanel>
-    <Button x:Name="AccountsHeader" DockPanel.Dock="Top" Click="ToggleAccounts" HorizontalContentAlignment="Left" Padding="0" Margin="10,0,10,4">
-     <StackPanel Orientation="Horizontal" Width="220">
-      <Path x:Name="AccountsChevron" Style="{StaticResource Icon}" Data="{StaticResource IDown}" Margin="0,0,2,0"/>
-      <TextBlock Text="ACCOUNTS" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextLabel}" VerticalAlignment="Center"/>
-     </StackPanel></Button>
     <Grid x:Name="AccountsBody" VerticalAlignment="Top">
      <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Padding="0" SelectionChanged="SidebarSelected" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-      <ListBox.ItemTemplate><DataTemplate>
-       <StackPanel Orientation="Horizontal">
-        <Path Style="{StaticResource Icon}" Data="{StaticResource IUser}" Margin="0,0,7,0"/>
-        <TextBlock Text="{Binding Username}" VerticalAlignment="Center"/>
-       </StackPanel></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
      <TextBlock x:Name="NoAccounts" Foreground="{DynamicResource TextDim}" Margin="28,4,8,0"/>
     </Grid>
@@ -88,7 +74,7 @@
     <RowDefinition MinHeight="120"/>
    </Grid.RowDefinitions>
 
-   <!-- Tab strip -->
+   <!-- Toolbar -->
    <Grid Background="{DynamicResource BgBar}">
     <Rectangle Height="1" Fill="{DynamicResource Line}" VerticalAlignment="Bottom"/>
     <DockPanel>
@@ -102,20 +88,6 @@
         <Path Style="{StaticResource Icon}" Data="{StaticResource IJoin}" Margin="0,0,6,0"/>
         <TextBlock Text="Join" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Button>
      </StackPanel>
-     <Button x:Name="ExpandBtn" DockPanel.Dock="Left" Style="{StaticResource IconButton}" Margin="6,0" Visibility="Collapsed" Click="ToggleSidebar" ToolTip="Show explorer"><Path Style="{StaticResource Icon}" Data="{StaticResource IRight}"/></Button>
-     <DockPanel HorizontalAlignment="Left">
-      <ListBox x:Name="Tabs" Background="Transparent" BorderThickness="0" Padding="0" ItemContainerStyle="{StaticResource TabItem}" SelectionChanged="TabSelected"
-        ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-       <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
-       <ListBox.ItemTemplate><DataTemplate>
-        <StackPanel Orientation="Horizontal" MinWidth="56">
-         <Path Style="{StaticResource Icon}" Data="{StaticResource IUser}" Margin="0,0,8,0"/>
-         <TextBlock Text="{Binding Username}" VerticalAlignment="Center"/>
-         <Button Style="{StaticResource IconButton}" Width="20" Height="20" Margin="10,0,-3,0" Click="CloseTab" ToolTip="Close">
-          <Path Style="{StaticResource Icon}" Data="{StaticResource IClose}"/></Button>
-        </StackPanel></DataTemplate></ListBox.ItemTemplate>
-      </ListBox>
-     </DockPanel>
     </DockPanel>
    </Grid>
 

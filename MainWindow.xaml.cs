@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -22,12 +21,11 @@ namespace AccountManager
         private DispatcherTimer clipTimer;   // wipes a copied password after a while
         private string copiedPassword;
         private bool canSave = true;
-        private readonly ObservableCollection<Account> tabs = new ObservableCollection<Account>();   // open accounts
         private bool syncing;      // true while the code (not the user) moves the Explorer selection
         private bool launching;
         private string layout;
-        private DataTemplate studioRow;
-        private Account Current => Tabs.SelectedItem as Account;
+        private Account current;   // the account shown on the right
+        private Account Current => current;
 
         private enum Level { Info, Warning, Error }
 
@@ -51,8 +49,6 @@ namespace AccountManager
             multiWanted = AppSettings.Current.MultiRoblox;
             AppSettings.Changed += ApplySettings;
 
-            studioRow = List.ItemTemplate;
-            Tabs.ItemsSource = tabs;
 
             var loadError = "";
             try { accounts.AddRange(Store.Load()); }
@@ -76,32 +72,19 @@ namespace AccountManager
                 level == Level.Error ? MessageBoxImage.Error : MessageBoxImage.Warning);
         }
 
-        // ---------- Tabs and Explorer ----------
+        // ---------- Account list ----------
 
         private void Open(Account a)
         {
-            if (!tabs.Contains(a)) tabs.Add(a);
-            Tabs.SelectedItem = a;
-            Tabs.ScrollIntoView(a);
+            current = a;
+            ShowActive();
         }
 
-        private void CloseTab(object s, RoutedEventArgs e)
-        {
-            if ((s as FrameworkElement)?.DataContext is Account a) CloseAccount(a);
-        }
-
+        // Moves off an account that is being removed or replaced.
         private void CloseAccount(Account a)
         {
-            var index = tabs.IndexOf(a);
-            if (index < 0) return;
-            var wasActive = Current == a;
-            if (wasActive) SaveDesc(null, null);
-            tabs.RemoveAt(index);
-            // show the neighbouring tab, or nothing if that was the last one
-            if (wasActive) Tabs.SelectedIndex = Math.Min(Math.Max(index - 1, 0), tabs.Count - 1);
+            if (current == a) Open(accounts.FirstOrDefault(x => x != a));
         }
-
-        private void TabSelected(object s, SelectionChangedEventArgs e) => ShowActive();
 
         private void SidebarSelected(object s, SelectionChangedEventArgs e)
         {
@@ -142,20 +125,6 @@ namespace AccountManager
             NoAccounts.Text = accounts.Count == 0 ? "No accounts yet." : "No matching accounts.";
             NoAccounts.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             CountText.Text = accounts.Count == 1 ? "1 account" : $"{accounts.Count} accounts";
-        }
-
-        private void ToggleSidebar(object s, RoutedEventArgs e)
-        {
-            var show = Sidebar.Visibility != Visibility.Visible;
-            Sidebar.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-            ExpandBtn.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        }
-
-        private void ToggleAccounts(object s, RoutedEventArgs e)
-        {
-            var show = AccountsBody.Visibility != Visibility.Visible;
-            AccountsBody.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-            AccountsChevron.Data = (Geometry)FindResource(show ? "IDown" : "IRight");
         }
 
         // ---------- Account actions ----------
@@ -340,30 +309,15 @@ namespace AccountManager
             var wanted = AppSettings.Current.Layout;
             if (wanted == layout) return;
             layout = wanted;
-            var studio = layout == "Studio";
             var tiles = layout == "Tiles";
-            var studioOnly = studio ? Visibility.Visible : Visibility.Collapsed;
-
-            SideHeader.Visibility = AccountsHeader.Visibility = Tabs.Visibility = studioOnly;
-            Sidebar.Visibility = AccountsBody.Visibility = Visibility.Visible;
-            ExpandBtn.Visibility = Visibility.Collapsed;
 
             DockPanel.SetDock(Sidebar, tiles ? Dock.Top : Dock.Left);
-            Sidebar.Width = tiles ? double.NaN : studio ? 252 : 230;
+            Sidebar.Width = tiles ? double.NaN : 230;
             Sidebar.Height = tiles ? 230 : double.NaN;
             Sidebar.BorderThickness = tiles ? new Thickness(0, 0, 0, 1) : new Thickness(0, 0, 1, 0);
             List.ItemsPanel = (ItemsPanelTemplate)FindResource(tiles ? "Wrap" : "Rows");
-            if (studio)
-            {
-                List.ClearValue(ItemsControl.ItemContainerStyleProperty);
-            }
-            else
-            {
-                List.ItemContainerStyle = (Style)FindResource(tiles ? "TileItem" : "SimpleItem");
-                List.ItemTemplate = (DataTemplate)FindResource(tiles ? "Tile" : "SimpleRow");
-            }
-            if (studio) List.ItemTemplate = studioRow;
-
+            List.ItemContainerStyle = (Style)FindResource(tiles ? "TileItem" : "SimpleItem");
+            List.ItemTemplate = (DataTemplate)FindResource(tiles ? "Tile" : "SimpleRow");
             ShowActive();
         }
 
