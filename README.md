@@ -1,3 +1,7 @@
+[![Release](https://img.shields.io/github/v/release/bloodnai/Roblox-Account-Manager)](https://github.com/bloodnai/Roblox-Account-Manager/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/bloodnai/Roblox-Account-Manager/total)](https://github.com/bloodnai/Roblox-Account-Manager/releases)
+![License](https://img.shields.io/github/license/bloodnai/Roblox-Account-Manager)
+
 # Account Manager
 
 A Windows app for switching between your own Roblox accounts.
