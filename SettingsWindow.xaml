@@ -17,7 +17,7 @@
     <!-- APPEARANCE -->
     <TextBlock Style="{StaticResource SectionTitle}" Text="LAYOUT"/>
     <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left"><StackPanel Orientation="Horizontal"><RadioButton x:Name="LayoutSimple" Style="{StaticResource Segment}" GroupName="layout" Tag="Simple" Content="Simple" Click="LayoutClicked"/><RadioButton x:Name="LayoutTiles" Style="{StaticResource Segment}" GroupName="layout" Tag="Tiles" Content="Tiles" Click="LayoutClicked"/><RadioButton x:Name="LayoutStudio" Style="{StaticResource Segment}" GroupName="layout" Tag="Studio" Content="Studio" Click="LayoutClicked"/></StackPanel></Border>
-    <TextBlock Style="{StaticResource Hint}" Text="Simple is a clean list. Tiles shows accounts as a grid. Studio has tabs and a console."/>
+    <TextBlock Style="{StaticResource Hint}" Text="Simple is a clean list. Tiles shows accounts as a grid. Studio has an explorer and tabs."/>
 
     <TextBlock Style="{StaticResource SectionTitle}" Text="COLOURS" Margin="2,14,0,8"/>
     <WrapPanel x:Name="ThemePanel" Margin="-5,0,0,0"/>
@@ -27,26 +27,7 @@
      <WrapPanel x:Name="AccentPanel" VerticalAlignment="Center"/>
      <TextBox x:Name="CustomHex" Width="92" Height="28" Margin="8,0,0,0" Padding="8,0" VerticalContentAlignment="Center" MaxLength="7" ToolTip="Any colour, as #RRGGBB" LostFocus="CustomHexLostFocus" KeyDown="CustomHexKeyDown"/>
     </StackPanel>
-    <TextBlock Style="{StaticResource Hint}" Text="Used for the Launch button, switches, selected tabs and focus outlines."/>
-
-    <!-- CONSOLE -->
-    <TextBlock Style="{StaticResource SectionTitle}" Text="CONSOLE"/>
-    <Border Style="{StaticResource Card}">
-     <StackPanel>
-      <CheckBox x:Name="TimestampsSwitch" Style="{StaticResource Switch}" Tag="Timestamps" Click="SwitchClicked" Margin="0,8">
-       <StackPanel><TextBlock Text="Show timestamps" Foreground="{DynamicResource TextStrong}"/><TextBlock Style="{StaticResource Hint}" Text="Puts the time in front of every console line."/></StackPanel></CheckBox>
-      <CheckBox x:Name="ConsoleStartSwitch" Style="{StaticResource Switch}" Tag="ConsoleStart" Click="SwitchClicked" Margin="0,8">
-       <StackPanel><TextBlock Text="Open the console on startup" Foreground="{DynamicResource TextStrong}"/><TextBlock Style="{StaticResource Hint}" Text="When off, it stays closed until you press the error or warning counters."/></StackPanel></CheckBox>
-      <DockPanel Margin="0,8">
-       <Border DockPanel.Dock="Right" Style="{StaticResource SegmentBar}"><StackPanel Orientation="Horizontal">
-         <RadioButton x:Name="FontS" GroupName="font" Style="{StaticResource Segment}" Content="Small" Tag="12" Click="FontClicked"/>
-         <RadioButton x:Name="FontM" GroupName="font" Style="{StaticResource Segment}" Content="Medium" Tag="13" Click="FontClicked"/>
-         <RadioButton x:Name="FontL" GroupName="font" Style="{StaticResource Segment}" Content="Large" Tag="15" Click="FontClicked"/>
-       </StackPanel></Border>
-       <StackPanel VerticalAlignment="Center"><TextBlock Text="Text size" Foreground="{DynamicResource TextStrong}"/><TextBlock Style="{StaticResource Hint}" Text="Size of the text in the console."/></StackPanel>
-      </DockPanel>
-     </StackPanel>
-    </Border>
+    <TextBlock Style="{StaticResource Hint}" Text="Used for the Launch button, switches, selected items and focus outlines."/>
 
     <!-- LAUNCHING -->
     <TextBlock Style="{StaticResource SectionTitle}" Text="LAUNCHING"/>

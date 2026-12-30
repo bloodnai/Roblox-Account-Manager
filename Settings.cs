@@ -17,10 +17,6 @@ namespace AccountManager
         public string Layout { get; set; } = "Simple";   // "Simple", "Tiles" or "Studio"
         public string Accent { get; set; } = "";          // "" keeps the theme's own accent, otherwise "#RRGGBB"
 
-        // Console
-        public bool ShowTimestamps { get; set; } = true;
-        public int ConsoleFontSize { get; set; } = 13;
-        public bool ShowConsoleOnStart { get; set; } = true;
 
         // Behaviour
         public bool MultiRoblox { get; set; } = true;
@@ -91,7 +87,6 @@ namespace AccountManager
             if (Layout != "Tiles" && Layout != "Studio") Layout = "Simple";
             if (!ThemeManager.IsKnown(Theme)) Theme = "Dark";
             if (Accent == null || !ThemeManager.TryParse(Accent, out _)) Accent = "";
-            if (ConsoleFontSize < 10 || ConsoleFontSize > 20) ConsoleFontSize = 13;
             if (ClearClipboardSeconds < 0) ClearClipboardSeconds = 0;
             if (double.IsNaN(WindowLeft) || double.IsNaN(WindowTop) || double.IsNaN(WindowWidth) || double.IsNaN(WindowHeight))
                 WindowWidth = WindowHeight = 0;

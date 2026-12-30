@@ -44,20 +44,6 @@
    <DockPanel Margin="13,0,10,0" TextElement.FontSize="12.5">
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
      <TextBlock x:Name="CountText" VerticalAlignment="Center" Margin="0,0,18,0"/>
-     <Ellipse x:Name="MultiDot" Width="9" Height="9" Margin="0,0,6,0"/>
-     <TextBlock x:Name="MultiText" VerticalAlignment="Center"/>
-    </StackPanel>
-    <StackPanel Orientation="Horizontal">
-     <StackPanel x:Name="StatusAccount" Orientation="Horizontal" Margin="0,0,14,0">
-      <Path Style="{StaticResource Icon}" Data="{StaticResource IUser}" Margin="0,0,6,0"/>
-      <TextBlock x:Name="StatusName" VerticalAlignment="Center"/>
-     </StackPanel>
-     <Button Padding="4,1" Foreground="{DynamicResource TextMuted}" Click="ShowProblems" ToolTip="Show problems">
-      <StackPanel Orientation="Horizontal">
-       <Path Style="{StaticResource Icon}" Data="{StaticResource IError}" Margin="0,0,4,0"/><TextBlock x:Name="ErrorCount" Text="0" Margin="0,0,9,0"/>
-       <Path Style="{StaticResource Icon}" Data="{StaticResource IWarning}" Margin="0,0,4,0"/><TextBlock x:Name="WarningCount" Text="0"/>
-      </StackPanel></Button>
-     <TextBlock x:Name="LastMessage" Margin="12,0,0,0" MaxWidth="440" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
     </StackPanel>
    </DockPanel>
   </Border>
@@ -69,11 +55,14 @@
      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Click="ToggleSidebar" ToolTip="Hide explorer"><Path Style="{StaticResource Icon}" Data="{StaticResource ILeft}"/></Button>
      <TextBlock Text="Explorer" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBright}" VerticalAlignment="Center"/>
     </DockPanel>
-    <Grid x:Name="FilterBox" DockPanel.Dock="Top" Margin="11,11,11,11" Height="34">
+    <DockPanel DockPanel.Dock="Top" Margin="11">
+     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="6,0,0,0" ToolTip="Add account" Click="AddAccount"><Path Style="{StaticResource Icon}" Data="{StaticResource IPlus}"/></Button>
+    <Grid Height="34">
      <TextBox x:Name="Filter" Padding="30,0,8,0" VerticalContentAlignment="Center" TextChanged="FilterChanged"/>
      <Path Style="{StaticResource Icon}" Data="{StaticResource ISearch}" TextElement.Foreground="{DynamicResource TextDim}" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
      <TextBlock x:Name="FilterHint" Text="Filter accounts" Foreground="{DynamicResource TextDim}" Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
     </Grid>
+    </DockPanel>
     <Button x:Name="AccountsHeader" DockPanel.Dock="Top" Click="ToggleAccounts" HorizontalContentAlignment="Left" Padding="0" Margin="10,0,10,4">
      <StackPanel Orientation="Horizontal" Width="220">
       <Path x:Name="AccountsChevron" Style="{StaticResource Icon}" Data="{StaticResource IDown}" Margin="0,0,2,0"/>
@@ -97,7 +86,6 @@
    <Grid.RowDefinitions>
     <RowDefinition Height="43"/>
     <RowDefinition MinHeight="120"/>
-    <RowDefinition x:Name="ConsoleRow" Height="188" MinHeight="90"/>
    </Grid.RowDefinitions>
 
    <!-- Tab strip -->
@@ -116,7 +104,6 @@
      </StackPanel>
      <Button x:Name="ExpandBtn" DockPanel.Dock="Left" Style="{StaticResource IconButton}" Margin="6,0" Visibility="Collapsed" Click="ToggleSidebar" ToolTip="Show explorer"><Path Style="{StaticResource Icon}" Data="{StaticResource IRight}"/></Button>
      <DockPanel HorizontalAlignment="Left">
-      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="8,0,0,0" ToolTip="Add account" Click="AddAccount"><Path Style="{StaticResource Icon}" Data="{StaticResource IPlus}"/></Button>
       <ListBox x:Name="Tabs" Background="Transparent" BorderThickness="0" Padding="0" ItemContainerStyle="{StaticResource TabItem}" SelectionChanged="TabSelected"
         ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled">
        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
@@ -156,34 +143,6 @@
     </Grid>
    </DockPanel>
 
-   <!-- Console -->
-   <Border x:Name="ConsolePanel" Grid.Row="2" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="0,1,0,0">
-    <DockPanel>
-     <DockPanel DockPanel.Dock="Top" Height="39" Margin="14,0,6,0">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-       <Grid Width="189" Height="28" Margin="0,0,9,0">
-        <TextBox x:Name="Search" Padding="30,0,8,0" VerticalContentAlignment="Center" TextChanged="SearchChanged"/>
-        <Path Style="{StaticResource Icon}" Data="{StaticResource ISearch}" TextElement.Foreground="{DynamicResource TextDim}" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
-        <TextBlock x:Name="SearchHint" Text="Search output" Foreground="{DynamicResource TextDim}" Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-       </Grid>
-       <Button Style="{StaticResource IconButton}" Click="ClearLog" ToolTip="Clear"><Path Style="{StaticResource Icon}" Data="{StaticResource IEraser}"/></Button>
-       <Button x:Name="OptionsBtn" Style="{StaticResource IconButton}" Click="ShowOptions" ToolTip="Output options"><Path Style="{StaticResource Icon}" Data="{StaticResource ISliders}"/></Button>
-       <Button Style="{StaticResource IconButton}" Click="ToggleConsole" ToolTip="Collapse or expand"><Path x:Name="ConsoleChevron" Style="{StaticResource Icon}" Data="{StaticResource IDown}"/></Button>
-       <Button Style="{StaticResource IconButton}" Click="HideConsole" ToolTip="Close panel"><Path Style="{StaticResource Icon}" Data="{StaticResource IClose}"/></Button>
-       <Popup x:Name="Options" PlacementTarget="{Binding ElementName=OptionsBtn}" Placement="Top" StaysOpen="False" AllowsTransparency="True">
-        <Border Background="{DynamicResource BgPopup}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="6" Padding="4">
-         <Button x:Name="TimeBtn" Content="Hide timestamps" Click="ToggleTimes"/></Border>
-       </Popup>
-      </StackPanel>
-      <StackPanel Orientation="Horizontal">
-       <RadioButton x:Name="ConsoleTab" Style="{StaticResource PanelTab}" Content="CONSOLE" IsChecked="True" Margin="0,0,20,0" Click="PanelChanged"/>
-       <RadioButton x:Name="ProblemsTab" Style="{StaticResource PanelTab}" Content="PROBLEMS" Click="PanelChanged"/>
-      </StackPanel>
-     </DockPanel>
-     <RichTextBox x:Name="Console" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0" Margin="8,4,0,4" FontFamily="JetBrains Mono, Cascadia Mono, Consolas" VerticalScrollBarVisibility="Auto"/>
-    </DockPanel>
-   </Border>
-   <GridSplitter x:Name="Splitter" Grid.Row="2" Height="4" VerticalAlignment="Top" HorizontalAlignment="Stretch" Background="Transparent" ResizeDirection="Rows" ResizeBehavior="PreviousAndCurrent"/>
   </Grid>
  </DockPanel>
 </Window>

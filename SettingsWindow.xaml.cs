@@ -131,8 +131,6 @@ namespace AccountManager
                 swatch.IsChecked = string.Equals((string)swatch.Tag, s.Accent, StringComparison.OrdinalIgnoreCase);
             CustomHex.Text = s.Accent;
 
-            TimestampsSwitch.IsChecked = s.ShowTimestamps;
-            ConsoleStartSwitch.IsChecked = s.ShowConsoleOnStart;
             LayoutSimple.IsChecked = s.Layout == "Simple";
             LayoutTiles.IsChecked = s.Layout == "Tiles";
             LayoutStudio.IsChecked = s.Layout == "Studio";
@@ -141,9 +139,6 @@ namespace AccountManager
             RememberSwitch.IsChecked = s.RememberWindow;
             ConfirmSwitch.IsChecked = s.ConfirmRemove;
 
-            FontS.IsChecked = s.ConsoleFontSize == 12;
-            FontM.IsChecked = s.ConsoleFontSize == 13;
-            FontL.IsChecked = s.ConsoleFontSize == 15;
             ClipOff.IsChecked = s.ClearClipboardSeconds == 0;
             Clip15.IsChecked = s.ClearClipboardSeconds == 15;
             Clip30.IsChecked = s.ClearClipboardSeconds == 30;
@@ -208,20 +203,11 @@ namespace AccountManager
             var s = AppSettings.Current;
             switch ((string)box.Tag)
             {
-                case "Timestamps": s.ShowTimestamps = on; break;
-                case "ConsoleStart": s.ShowConsoleOnStart = on; break;
                 case "Multi": s.MultiRoblox = on; break;
                 case "Top": s.AlwaysOnTop = on; break;
                 case "Remember": s.RememberWindow = on; break;
                 case "Confirm": s.ConfirmRemove = on; break;
             }
-            AppSettings.Commit();
-        }
-
-        private void FontClicked(object sender, RoutedEventArgs e)
-        {
-            if (loading) return;
-            AppSettings.Current.ConsoleFontSize = int.Parse((string)((RadioButton)sender).Tag);
             AppSettings.Commit();
         }
 

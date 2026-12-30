@@ -23,19 +23,16 @@ namespace AccountManager
         private string copiedPassword;
         private bool canSave = true;
         private readonly ObservableCollection<Account> tabs = new ObservableCollection<Account>();   // open accounts
-        private readonly List<(DateTime Time, string Text, Level Level)> entries = new List<(DateTime, string, Level)>();
         private bool syncing;      // true while the code (not the user) moves the Explorer selection
         private bool launching;
         private string layout;
         private DataTemplate studioRow;
-        private double consoleHeight = 188;
         private Account Current => Tabs.SelectedItem as Account;
 
         private enum Level { Info, Warning, Error }
 
         public MainWindow()
         {
-            var startup = Stopwatch.StartNew();
             InitializeComponent();
             StateChanged += (s, e) => Root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
             RestoreWindow();
@@ -65,90 +62,18 @@ namespace AccountManager
             if (accounts.Count > 0) Open(accounts[0]);
             ShowActive();
 
-            Log($"Account Manager initialized in {startup.ElapsedMilliseconds} ms.");
             UpdateMulti(false);
             ApplySettings();
             if (!canSave) Log("Couldn't read saved accounts, so nothing will be overwritten: " + loadError, Level.Error);
         }
 
-        // ---------- Console ----------
+        // ---------- Messages ----------
 
+        // Only problems are shown. Routine messages are dropped.
         private void Log(string text, Level level = Level.Info)
         {
-            entries.Add((DateTime.Now, text, level));
-            RenderLog();
-        }
-
-        private void RenderLog()
-        {
-            ErrorCount.Text = entries.Count(x => x.Level == Level.Error).ToString();
-            WarningCount.Text = entries.Count(x => x.Level == Level.Warning).ToString();
-
-            var problemsOnly = ProblemsTab.IsChecked == true;
-            LastMessage.Text = entries.Count > 0 && layout != "Studio" ? entries[entries.Count - 1].Text : "";
-            Console.Document.Blocks.Clear();
-            foreach (var x in entries)
-            {
-                if (problemsOnly && x.Level == Level.Info) continue;
-                if (x.Text.IndexOf(Search.Text, StringComparison.OrdinalIgnoreCase) < 0) continue;
-
-                var line = new Paragraph { Margin = new Thickness(0, 1, 0, 1) };
-                if (AppSettings.Current.ShowTimestamps) line.Inlines.Add(new Run($"{x.Time:HH:mm:ss}   ") { Foreground = Paint("TextDim") });
-                line.Inlines.Add(new Run(x.Text) { Foreground = Paint(x.Level == Level.Error ? "Danger" : x.Level == Level.Warning ? "Warn" : "Text") });
-                Console.Document.Blocks.Add(line);
-            }
-            Console.ScrollToEnd();
-        }
-
-        // the colour comes from the current theme, so it follows theme changes (RenderLog runs again on each one)
-        private Brush Paint(string key) => (Brush)FindResource(key);
-
-        private void ClearLog(object s, RoutedEventArgs e) { entries.Clear(); RenderLog(); }
-        private void PanelChanged(object s, RoutedEventArgs e) { SetConsole(true); RenderLog(); }
-        private void ShowOptions(object s, RoutedEventArgs e) => Options.IsOpen = true;
-
-        private void ToggleTimes(object s, RoutedEventArgs e)
-        {
-            AppSettings.Current.ShowTimestamps = !AppSettings.Current.ShowTimestamps;
-            Options.IsOpen = false;
-            AppSettings.Commit();   // ApplySettings updates the button text and redraws the log
-        }
-
-        private void SearchChanged(object s, TextChangedEventArgs e)
-        {
-            SearchHint.Visibility = Search.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
-            RenderLog();
-        }
-
-        private bool ConsoleExpanded => ConsolePanel.Visibility == Visibility.Visible && Console.Visibility == Visibility.Visible;
-
-        private void SetConsole(bool expanded)
-        {
-            if (!expanded && ConsoleExpanded) consoleHeight = ConsoleRow.ActualHeight;
-            ConsolePanel.Visibility = Visibility.Visible;
-            Console.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-            Splitter.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-            ConsoleRow.MinHeight = expanded ? 90 : 0;
-            ConsoleRow.Height = new GridLength(expanded ? consoleHeight : 40);
-            ConsoleChevron.Data = (Geometry)FindResource(expanded ? "IDown" : "IUp");
-        }
-
-        private void ToggleConsole(object s, RoutedEventArgs e) => SetConsole(!ConsoleExpanded);
-
-        private void HideConsole(object s, RoutedEventArgs e)
-        {
-            if (ConsoleExpanded && ConsoleRow.ActualHeight > 0) consoleHeight = ConsoleRow.ActualHeight;
-            ConsolePanel.Visibility = Splitter.Visibility = Visibility.Collapsed;
-            ConsoleRow.MinHeight = 0;
-            ConsoleRow.Height = new GridLength(0);
-        }
-
-        // The error/warning counters in the status bar also bring a closed panel back.
-        private void ShowProblems(object s, RoutedEventArgs e)
-        {
-            ProblemsTab.IsChecked = true;
-            SetConsole(true);
-            RenderLog();
+            if (level != Level.Info) MessageBox.Show(text, "Account Manager", MessageBoxButton.OK,
+                level == Level.Error ? MessageBoxImage.Error : MessageBoxImage.Warning);
         }
 
         // ---------- Tabs and Explorer ----------
@@ -198,8 +123,7 @@ namespace AccountManager
             Editor.Visibility = a == null ? Visibility.Collapsed : Visibility.Visible;
             Empty.Visibility = a == null ? Visibility.Visible : Visibility.Collapsed;
             Empty.Text = accounts.Count == 0 ? "No accounts yet. Press + to add one." : "Pick an account, or press + to add one.";
-            CrumbText.Text = StatusName.Text = a?.Username ?? "";
-            StatusAccount.Visibility = a == null ? Visibility.Collapsed : Visibility.Visible;
+            CrumbText.Text = a?.Username ?? "";
             Crumb.Visibility = a == null || layout == "Simple" ? Visibility.Collapsed : Visibility.Visible;
             Desc.Text = a?.Description ?? "";
             Desc.Tag = a;
@@ -339,15 +263,12 @@ namespace AccountManager
         {
             var settings = AppSettings.Current;
             Topmost = settings.AlwaysOnTop;
-            Console.FontSize = settings.ConsoleFontSize;
-            TimeBtn.Content = settings.ShowTimestamps ? "Hide timestamps" : "Show timestamps";
             if (settings.MultiRoblox != multiWanted)
             {
                 multiWanted = settings.MultiRoblox;
                 UpdateMulti(true);
             }
             ApplyLayout();
-            RenderLog();   // log colours come from the theme
         }
 
         // Takes or lets go of the Roblox singleton mutex, which is what lets more than one Roblox run.
@@ -368,9 +289,6 @@ namespace AccountManager
                 if (announce) Log("Multi-Roblox is off. Roblox will only open one window at a time.");
             }
 
-            var on = multi != null && multiOwned;
-            MultiText.Text = on ? "Multi-Roblox on" : "Multi-Roblox off";
-            MultiDot.Fill = on ? Brushes.LightGreen : Brushes.IndianRed;
         }
 
         // Clears the clipboard, but only if it still holds the password we put there.
@@ -446,8 +364,6 @@ namespace AccountManager
             }
             if (studio) List.ItemTemplate = studioRow;
 
-            if (studio && AppSettings.Current.ShowConsoleOnStart) SetConsole(true);
-            else HideConsole(null, null);
             ShowActive();
         }
 
