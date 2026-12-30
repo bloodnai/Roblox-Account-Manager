@@ -26,3 +26,4 @@ With the .NET SDK installed: `dotnet build -c Release`
 
 ## Disclaimer
 Not affiliated with or endorsed by Roblox. Multi-Roblox and third-party tools may stop working or go against Roblox's rules. Use at your own risk.
+This code was made with Claude Sonnet 5.6, sorry!
