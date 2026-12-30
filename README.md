@@ -1,0 +1,28 @@
+# Account Manager
+
+A Windows app for switching between your own Roblox accounts.
+
+## Features
+- Add accounts by logging in on the Roblox website inside the app
+- Launch Roblox as any saved account, or join a user
+- Three layouts (Simple, Tiles, Studio)
+- Optional multi-Roblox (more than one window at once)
+- Themes and accent colors
+
+## Requirements
+- Windows 10 or 11 (64-bit)
+- .NET Framework 4.7.2 or newer
+- Microsoft Edge WebView2 Runtime
+
+## Download
+Get the latest zip from **Releases**, extract it all, and run `AccountManager.exe`.
+
+## Build it yourself
+With the .NET SDK installed: `dotnet build -c Release`
+
+## Security
+- Saved accounts are encrypted with Windows DPAPI for your Windows user and stored in `%APPDATA%\AccountManagerNew`. Other programs running as you could still decrypt them.
+- The app uses your Roblox login cookie to start the game. Never send that cookie or `accounts.dat` to anyone.
+
+## Disclaimer
+Not affiliated with or endorsed by Roblox. Multi-Roblox and third-party tools may stop working or go against Roblox's rules. Use at your own risk.
