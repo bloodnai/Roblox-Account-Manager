@@ -26,7 +26,7 @@
     <TextBlock Style="{StaticResource Hint}" Text="Used for the Launch button, switches, selected items and focus outlines."/>
 
     <TextBlock Style="{StaticResource SectionTitle}" Text="LAYOUT" Margin="2,14,0,8"/>
-    <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left"><StackPanel Orientation="Horizontal"><RadioButton x:Name="LayoutSimple" Style="{StaticResource Segment}" GroupName="layout" Tag="Simple" Content="Simple" Click="LayoutClicked"/><RadioButton x:Name="LayoutTiles" Style="{StaticResource Segment}" GroupName="layout" Tag="Tiles" Content="Tiles" Click="LayoutClicked"/></StackPanel></Border>
+    <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left" Margin="0"><StackPanel Orientation="Horizontal"><RadioButton x:Name="LayoutSimple" Style="{StaticResource Segment}" GroupName="layout" Tag="Simple" Content="Simple" Click="LayoutClicked"/><RadioButton x:Name="LayoutTiles" Style="{StaticResource Segment}" GroupName="layout" Tag="Tiles" Content="Tiles" Click="LayoutClicked"/></StackPanel></Border>
     <TextBlock Style="{StaticResource Hint}" Text="Simple is a clean list. Tiles shows accounts as a grid."/>
 
 

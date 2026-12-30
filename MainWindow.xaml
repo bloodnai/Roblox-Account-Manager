@@ -78,7 +78,7 @@
    <Grid Background="{DynamicResource BgBar}">
     <Rectangle Height="1" Fill="{DynamicResource Line}" VerticalAlignment="Bottom"/>
     <DockPanel>
-     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,5,0" VerticalAlignment="Center">
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="6,0,5,0" VerticalAlignment="Center">
       <Button x:Name="LaunchBtn" Style="{StaticResource Primary}" Margin="0,0,6,0" Click="Launch">
        <StackPanel Orientation="Horizontal">
         <Path Style="{StaticResource Icon}" Data="{StaticResource IPlay}" Fill="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}" Margin="0,0,5,0"/>
@@ -98,7 +98,7 @@
      <TextBlock x:Name="CrumbText" Foreground="{DynamicResource TextStrong}" VerticalAlignment="Center"/>
     </StackPanel>
     <Grid>
-     <TextBlock x:Name="Empty" Foreground="{DynamicResource TextDim}" Margin="38,6,16,0" TextWrapping="Wrap"/>
+     <TextBlock x:Name="Empty" Foreground="{DynamicResource TextDim}" FontSize="18" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
      <ScrollViewer x:Name="Editor" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
       <StackPanel Margin="38,6,24,16" MaxWidth="460" HorizontalAlignment="Left" Width="460">
        <TextBlock Text="Description" Foreground="{DynamicResource TextLabel}" Margin="0,0,0,5"/>
