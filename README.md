@@ -4,11 +4,14 @@
 
 # Roblox Account Manager
 
+A Windows app for switching between your own Roblox accounts.
+
 ## Features
 - Add accounts by logging in on the Roblox website inside the app
-- Launch Roblox as any saved account, or join a user
+- Launch Roblox as any saved account
+- Right-click an account to set an alias or description
 - Two layouts (Simple, Tiles)
-- Multi-instancing (more than one window at once)
+- Optional multi-Roblox (more than one window at once)
 - Themes and accent colors
 
 ## Requirements

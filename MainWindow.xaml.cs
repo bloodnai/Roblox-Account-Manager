@@ -36,7 +36,6 @@ namespace AccountManager
             RestoreWindow();
             Closing += (s, e) =>
             {
-                SaveDesc(null, null);
                 SaveWindow();
                 FlushClipboard();
                 AppSettings.Changed -= ApplySettings;
@@ -117,7 +116,6 @@ namespace AccountManager
 
         private void ShowActive()
         {
-            SaveDesc(null, null);   // Desc.Tag is still the account we're leaving
             var a = Current;
             Editor.Visibility = a == null ? Visibility.Collapsed : Visibility.Visible;
             Empty.Visibility = a == null ? Visibility.Visible : Visibility.Collapsed;
@@ -125,7 +123,7 @@ namespace AccountManager
             CrumbText.Text = a?.Username ?? "";
             Crumb.Visibility = a == null ? Visibility.Collapsed : Visibility.Visible;
             Desc.Text = a?.Description ?? "";
-            Desc.Tag = a;
+            Desc.Visibility = Desc.Text == "" ? Visibility.Collapsed : Visibility.Visible;
             PassPanel.Visibility = string.IsNullOrEmpty(a?.Password) ? Visibility.Collapsed : Visibility.Visible;
             Pass.Text = "••••••••••";
             SyncSidebar();
@@ -133,7 +131,7 @@ namespace AccountManager
 
         private void Refresh()
         {
-            var shown = accounts.Where(a => (a.Username + " " + a.Description).IndexOf(Filter.Text, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            var shown = accounts.Where(a => (a.Username + " " + a.Alias + " " + a.Description).IndexOf(Filter.Text, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
             syncing = true;
             List.ItemsSource = shown;
             syncing = false;
@@ -147,9 +145,34 @@ namespace AccountManager
 
         private void Save() { if (canSave) Store.Save(accounts); }
 
-        private void SaveDesc(object s, RoutedEventArgs e)
+        private void AccountMenu(object s, MouseButtonEventArgs e)
         {
-            if (Desc.Tag is Account a && a.Description != Desc.Text) { a.Description = Desc.Text; Save(); Dispatcher.BeginInvoke(new Action(() => List.Items.Refresh())); }
+            if (!(ItemsControl.ContainerFromElement(List, (DependencyObject)e.OriginalSource) is ListBoxItem item) || !(item.DataContext is Account a)) return;
+            e.Handled = true;
+            List.SelectedItem = a;
+            var menu = new ContextMenu { PlacementTarget = item, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+            menu.Items.Add(MenuEntry("Set alias", () => Edit(a, "Alias for " + a.Username, a.Alias, 40, text => a.Alias = text)));
+            menu.Items.Add(MenuEntry("Set description", () => Edit(a, "Description for " + a.Username, a.Description, 500, text => a.Description = text)));
+            menu.IsOpen = true;
+        }
+
+        private static MenuItem MenuEntry(string header, Action click)
+        {
+            var entry = new MenuItem { Header = header };
+            entry.Click += (s, e) => click();
+            return entry;
+        }
+
+        private void Edit(Account a, string title, string value, int maxLength, Action<string> apply)
+        {
+            if (!canSave) { Log("Editing is off because the save file couldn't be read.", Level.Warning); return; }
+            var text = PromptWindow.Ask(this, title, value, maxLength);
+            if (text == null) return;
+            apply(text);
+            Save();
+            Refresh();
+            List.Items.Refresh();
+            ShowActive();
         }
 
         private void FilterChanged(object s, TextChangedEventArgs e)
@@ -169,6 +192,7 @@ namespace AccountManager
             {
                 if (string.IsNullOrEmpty(added.Password)) added.Password = old.Password;
                 if (string.IsNullOrEmpty(added.Description)) added.Description = old.Description;
+                added.Alias = old.Alias;
                 accounts.Remove(old);
                 CloseAccount(old);
             }
@@ -213,30 +237,17 @@ namespace AccountManager
             catch (Exception ex) { Log(ex.Message, Level.Error); }
         }
 
-        private void Launch(object s, RoutedEventArgs e) => Start(null);
-
-        private void Join(object s, RoutedEventArgs e)
-        {
-            if (Current != null && JoinName.Text.Trim() == "") { Log("Type a username to join first.", Level.Warning); JoinName.Focus(); return; }
-            Start(JoinName.Text.Trim());
-        }
-
-        private async void Start(string target)
+        private async void Launch(object s, RoutedEventArgs e)
         {
             var a = Current;
             if (launching) return;
             if (a == null) { Log("Pick an account first.", Level.Warning); return; }
             launching = true;
-            LaunchBtn.IsEnabled = JoinBtn.IsEnabled = false;
-            try
-            {
-                Log(target == null ? $"Opening Roblox as {a.Username}..." : $"Joining {target} as {a.Username}...");
-                await Roblox.Launch(a, target);
-                Log("Sent to Roblox.");
-            }
+            LaunchBtn.IsEnabled = false;
+            try { await Roblox.Launch(a); }
             catch (Exception ex) { Log(ex.Message, Level.Error); }
             launching = false;
-            LaunchBtn.IsEnabled = JoinBtn.IsEnabled = true;
+            LaunchBtn.IsEnabled = true;
         }
 
         // ---------- Settings ----------

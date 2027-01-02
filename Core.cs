@@ -16,6 +16,7 @@ namespace AccountManager
         public long UserId { get; set; }
         public string Username { get; set; }
         public string Password { get; set; }
+        public string Alias { get; set; }
         public string Description { get; set; }
         public string Cookie { get; set; }
     }
@@ -69,15 +70,6 @@ namespace AccountManager
             return new Account { UserId = Convert.ToInt64(me["id"]), Username = (string)me["name"], Cookie = cookie };
         }
 
-        private static async Task<long> UserId(string name)
-        {
-            var body = new JavaScriptSerializer().Serialize(new { usernames = new[] { name }, excludeBannedUsers = true });
-            var result = await Json(Request(HttpMethod.Post, "https://users.roblox.com/v1/usernames/users", null, body));
-            var first = ((System.Collections.ArrayList)result["data"]).Cast<Dictionary<string, object>>().FirstOrDefault();
-            if (first == null) throw new Exception($"No user called {name}.");
-            return Convert.ToInt64(first["id"]);
-        }
-
         private static async Task<string> Ticket(string cookie)
         {
             const string url = "https://auth.roblox.com/v1/authentication-ticket/";
@@ -92,19 +84,11 @@ namespace AccountManager
             throw new Exception($"Roblox refused the login ({(int)response.StatusCode}). Add the account again with +.");
         }
 
-        public static async Task Launch(Account account, string joinUsername)
+        public static async Task Launch(Account account)
         {
-            var mode = "app";
-            var place = "";
-            if (joinUsername != null)
-            {
-                var id = await UserId(joinUsername);
-                mode = "play";
-                place = "+placelauncherurl:" + Uri.EscapeDataString($"https://assetgame.roblox.com/game/PlaceLauncher.ashx?request=RequestFollowUser&userId={id}");
-            }
             var ticket = await Ticket(account.Cookie);
             var tracker = new Random().Next(500000, 600000).ToString() + new Random().Next(10000, 90000);
-            var uri = $"roblox-player:1+launchmode:{mode}+gameinfo:{ticket}+launchtime:{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}{place}+browsertrackerid:{tracker}+robloxLocale:en_us+gameLocale:en_us";
+            var uri = $"roblox-player:1+launchmode:app+gameinfo:{ticket}+launchtime:{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}+browsertrackerid:{tracker}+robloxLocale:en_us+gameLocale:en_us";
             // Windows opens this with whatever is registered for Roblox links
             Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
         }

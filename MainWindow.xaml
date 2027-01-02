@@ -17,22 +17,31 @@
      <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource BgSelected}"/><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
     </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
   <DataTemplate x:Key="SimpleRow"><StackPanel><TextBlock Text="{Binding Username}" FontSize="14" TextTrimming="CharacterEllipsis"/>
-    <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{DynamicResource TextDim}" MaxHeight="17" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+    <TextBlock Text="{Binding Alias}" FontSize="11.5" Foreground="{DynamicResource TextDim}" MaxHeight="17" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
      <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
-      <DataTrigger Binding="{Binding Description}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-      <DataTrigger Binding="{Binding Description}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding Alias}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding Alias}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
      </Style.Triggers></Style></TextBlock.Style></TextBlock></StackPanel></DataTemplate>
   <DataTemplate x:Key="Tile"><StackPanel>
     <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource BgSecondary}" HorizontalAlignment="Center">
      <Path Style="{StaticResource Icon}" Data="{StaticResource IUser}" HorizontalAlignment="Center"/></Border>
     <TextBlock Text="{Binding Username}" HorizontalAlignment="Center" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
-    <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{DynamicResource TextDim}" MaxHeight="17" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center">
+    <TextBlock Text="{Binding Alias}" FontSize="11.5" Foreground="{DynamicResource TextDim}" MaxHeight="17" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center">
      <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
-      <DataTrigger Binding="{Binding Description}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-      <DataTrigger Binding="{Binding Description}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding Alias}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding Alias}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
      </Style.Triggers></Style></TextBlock.Style></TextBlock></StackPanel></DataTemplate>
   <ItemsPanelTemplate x:Key="Rows"><VirtualizingStackPanel/></ItemsPanelTemplate>
   <ItemsPanelTemplate x:Key="Wrap"><WrapPanel/></ItemsPanelTemplate>
+  <Style TargetType="ContextMenu">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+    <Border Background="{DynamicResource BgSecondary}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="4"><StackPanel IsItemsHost="True"/></Border>
+   </ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="MenuItem"><Setter Property="Foreground" Value="{DynamicResource TextStrong}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+    <Border x:Name="b" Background="Transparent" CornerRadius="5" Padding="12,7" MinWidth="150"><ContentPresenter ContentSource="Header"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource BgHover}"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter></Style>
  </Window.Resources>
  <DockPanel x:Name="Root">
 
@@ -71,7 +80,7 @@
     </Grid>
     </DockPanel>
     <Grid x:Name="AccountsBody" VerticalAlignment="Top">
-     <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Padding="0" SelectionChanged="SidebarSelected" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+     <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Padding="0" SelectionChanged="SidebarSelected" PreviewMouseRightButtonUp="AccountMenu" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
      </ListBox>
      <TextBlock x:Name="NoAccounts" Foreground="{DynamicResource TextDim}" Margin="28,4,8,0"/>
     </Grid>
@@ -90,14 +99,10 @@
     <Rectangle Height="1" Fill="{DynamicResource Line}" VerticalAlignment="Bottom"/>
     <DockPanel>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="6,0,5,0" VerticalAlignment="Center">
-      <Button x:Name="LaunchBtn" Style="{StaticResource Primary}" Margin="0,0,6,0" Click="Launch">
+      <Button x:Name="LaunchBtn" Style="{StaticResource Primary}" Click="Launch">
        <StackPanel Orientation="Horizontal">
         <Path Style="{StaticResource Icon}" Data="{StaticResource IPlay}" Fill="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}" Margin="0,0,5,0"/>
         <TextBlock Text="Launch" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Button>
-      <Button x:Name="JoinBtn" Style="{StaticResource Secondary}" Click="Join">
-       <StackPanel Orientation="Horizontal">
-        <Path Style="{StaticResource Icon}" Data="{StaticResource IJoin}" Margin="0,0,6,0"/>
-        <TextBlock Text="Join" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Button>
      </StackPanel>
     </DockPanel>
    </Grid>
@@ -112,14 +117,11 @@
      <TextBlock x:Name="Empty" Foreground="{DynamicResource TextDim}" FontSize="18" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
      <ScrollViewer x:Name="Editor" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
       <StackPanel Margin="38,6,24,16" MaxWidth="460" HorizontalAlignment="Left" Width="460">
-       <TextBlock Text="Description" Foreground="{DynamicResource TextLabel}" Margin="0,0,0,5"/>
-       <TextBox x:Name="Desc" Height="60" TextWrapping="Wrap" AcceptsReturn="True" LostFocus="SaveDesc"/>
+       <TextBlock x:Name="Desc" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" FontSize="14"/>
        <StackPanel x:Name="PassPanel">
        <TextBlock Text="Password" Foreground="{DynamicResource TextLabel}" Margin="0,12,0,5"/>
        <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource Secondary}" Margin="6,0,0,0" Content="Copy" Click="CopyPassword"/><TextBox x:Name="Pass" Height="32" VerticalContentAlignment="Center" Padding="8,0" IsReadOnly="True"/></DockPanel>
        </StackPanel>
-       <TextBlock Text="Username to join" Foreground="{DynamicResource TextLabel}" Margin="0,12,0,5"/>
-       <TextBox x:Name="JoinName" Height="32" VerticalContentAlignment="Center" Padding="8,0"/>
        <Button Content="Remove account" Foreground="{DynamicResource Danger}" HorizontalAlignment="Left" Margin="-11,14,0,0" Click="Remove"/>
       </StackPanel>
      </ScrollViewer>
