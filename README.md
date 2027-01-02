@@ -8,8 +8,6 @@
 
 # Roblox Account Manager
 
-</div>
-
 A Windows app for switching between your own Roblox accounts.
 
 ## Features
@@ -40,3 +38,5 @@ With the .NET SDK installed: `dotnet build -c Release`
 This was HEAVILY inspired by [@ic3w0lf22's](https://github.com/ic3w0lf22) [Roblox Account Manager.](https://github.com/ic3w0lf22/Roblox-Account-Manager) If you are anti-AI, go check theirs out.
 Not affiliated with or endorsed by Roblox. Multi-Roblox and third-party tools may stop working or go against Roblox's rules. Use at your own risk.
 This code was made with Claude Sonnet 5.6, sorry!
+
+</div>
