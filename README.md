@@ -4,7 +4,7 @@
 [![Downloads](https://img.shields.io/github/downloads/bloodnai/Roblox-Account-Manager/total)](https://github.com/bloodnai/Roblox-Account-Manager/releases)
 ![License](https://img.shields.io/github/license/bloodnai/Roblox-Account-Manager)
 
-<img src="logo.png" alt="Roblox Account Manager logo" width="128">
+<img src="logo.png" alt="Roblox Account Manager logo" width="512">
 
 # Roblox Account Manager
 
